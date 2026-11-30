@@ -75,8 +75,8 @@ class FunASRNanoEngine:
 
     def transcribe(self, audio: np.ndarray) -> dict | None:
         """Transcribe audio segment (float32, 16kHz mono)."""
-        tmp = tempfile.mktemp(suffix=".wav")
-        try:
+        with tempfile.TemporaryDirectory(prefix="livetranslate-nano-") as directory:
+            tmp = os.path.join(directory, "audio.wav")
             audio_16bit = (audio * 32767).astype(np.int16)
             with wave.open(tmp, "w") as wf:
                 wf.setnchannels(1)
@@ -90,12 +90,6 @@ class FunASRNanoEngine:
 
             with torch.inference_mode():
                 result = self._model.generate(**kwargs)
-        finally:
-            try:
-                os.unlink(tmp)
-            except OSError:
-                pass
-
         if not result or not result[0].get("text"):
             return None
 

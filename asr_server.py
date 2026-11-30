@@ -91,8 +91,8 @@ async def transcribe(request: Request):
     request_body = await request.body()
     try:
         language, audio = _parse_request(request_body)
-    except (ValueError, struct.error) as e:
-        return JSONResponse({"error": f"bad request: {e}"}, status_code=400)
+    except (ValueError, struct.error):
+        return JSONResponse({"error": "bad request: invalid audio payload"}, status_code=400)
 
     duration = len(audio) / 16000
     t0 = time.time()
